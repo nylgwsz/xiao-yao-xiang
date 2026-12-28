@@ -47,8 +47,8 @@ function todayYmd(): string {
   return `${year}-${month}-${day}`
 }
 
-/** 按北京日历日计算：今天相对有效期还剩几天（到期日当天为 0） */
-function daysUntil(dateStr: string): number | null {
+/** 按北京日历日计算：今天相对有效期还剩几天（到期日当天为 0，过期为负数） */
+export function daysUntil(dateStr: string): number | null {
   const expiry = dateStr.slice(0, 10)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry)) return null
   const today = todayYmd()
@@ -79,8 +79,6 @@ export function useMedicines(cabinetId: () => string | undefined) {
   const loading = ref(false)
   const error = ref('')
   const search = ref('')
-  const syncHint = ref('')
-
   let channel: RealtimeChannel | null = null
 
   const filtered = computed(() => {
@@ -143,15 +141,8 @@ export function useMedicines(cabinetId: () => string | undefined) {
             void fetchMedicines()
           },
         )
-        .subscribe((status) => {
-          if (status === 'SUBSCRIBED') {
-            syncHint.value = '实时同步已开启'
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            syncHint.value = '实时同步不可用，可点刷新'
-          }
-        })
+        .subscribe()
     } catch {
-      syncHint.value = '实时同步不可用，可点刷新'
       channel = null
     }
   }
@@ -217,7 +208,6 @@ export function useMedicines(cabinetId: () => string | undefined) {
     loading,
     error,
     search,
-    syncHint,
     fetchMedicines,
     startLiveQuery,
     stopLiveQuery,

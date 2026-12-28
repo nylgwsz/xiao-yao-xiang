@@ -256,6 +256,28 @@ button {
   flex: 1;
 }
 
+.action-ticker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 10px;
+  min-width: 0;
+  padding: 4px 8px 4px 6px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--brand) 16%, var(--line));
+  border-radius: 999px;
+  background: rgba(243, 251, 246, 0.95);
+}
+
+.action-horn {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: var(--brand);
+}
+
 .list-panel {
   margin: 0 0 96px;
   padding: 12px;
@@ -407,7 +429,6 @@ button {
   }
 }
 
-.list-page .sync-hint,
 .list-panel .panel-status,
 .list-panel .error {
   margin: 10px 0 0;
@@ -458,13 +479,6 @@ button {
   gap: 4px;
 }
 
-.item-head {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  min-width: 0;
-}
-
 .item-name {
   font-size: 14px;
   font-weight: 700;
@@ -474,15 +488,10 @@ button {
   white-space: nowrap;
 }
 
-.item-spec {
-  color: var(--muted);
-  font-size: 11px;
-  flex-shrink: 0;
-}
-
 .tag-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
 }
 
@@ -492,18 +501,35 @@ button {
   max-width: 100%;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(28, 43, 36, 0.08);
-  color: var(--ink);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(28, 43, 36, 0.1);
+  color: #33453c;
   font-size: 11px;
   font-weight: 550;
   line-height: 1.45;
   white-space: nowrap;
 }
 
-.tag-muted {
-  color: var(--muted);
-  font-weight: 500;
+.tag-expiry {
+  margin-left: auto;
+}
+
+/* 过期 / 临期 / 正常：尺寸统一，仅颜色不同 */
+.tag-status {
+  box-sizing: border-box;
+  min-height: 20px;
+  padding: 2px 8px;
+  border-width: 1px;
+  border-style: solid;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.tag-expiry-ok {
+  background: rgba(26, 107, 74, 0.12);
+  border-color: rgba(26, 107, 74, 0.22);
+  color: var(--brand);
 }
 
 .tag-warn {
@@ -514,7 +540,7 @@ button {
 
 .tag-expired {
   background: rgba(180, 35, 24, 0.92);
-  border-color: transparent;
+  border-color: rgba(180, 35, 24, 0.92);
   color: #fff;
 }
 

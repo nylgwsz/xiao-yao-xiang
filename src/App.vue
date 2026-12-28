@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { isSupabaseConfigured } from './supabase'
 import { useCabinet } from './composables/useCabinet'
+import { useLastAction } from './composables/useLastAction'
 import { useMedicines } from './composables/useMedicines'
 import type { AppView, Medicine, MedicineInput } from './types'
 import JoinView from './views/JoinView.vue'
@@ -27,11 +28,11 @@ const {
 } = useCabinet()
 
 const {
+  medicines,
   filtered,
   loading: medicineLoading,
   error: medicineError,
   search,
-  syncHint,
   fetchMedicines,
   startLiveQuery,
   stopLiveQuery,
@@ -39,7 +40,12 @@ const {
   deleteMedicine,
 } = useMedicines(() => cabinet.value?.objectId)
 
+const { displayText: lastActionText, restore: restoreLastAction, record: recordLastAction } = useLastAction()
+
 async function enterCabinet() {
+  if (cabinet.value) {
+    restoreLastAction(cabinet.value.objectId)
+  }
   view.value = 'list'
   await fetchMedicines()
   await startLiveQuery()
@@ -79,6 +85,9 @@ async function onSave(input: MedicineInput, objectId?: string) {
   saving.value = true
   try {
     await saveMedicine(input, objectId)
+    if (!objectId && cabinet.value) {
+      recordLastAction(cabinet.value.objectId, '新增', input.name)
+    }
     view.value = 'list'
     editing.value = null
   } finally {
@@ -89,7 +98,11 @@ async function onSave(input: MedicineInput, objectId?: string) {
 async function onRemove(objectId: string) {
   saving.value = true
   try {
+    const name = editing.value?.name || '未命名药品'
     await deleteMedicine(objectId)
+    if (cabinet.value) {
+      recordLastAction(cabinet.value.objectId, '删除', name)
+    }
     view.value = 'list'
     editing.value = null
   } finally {
@@ -100,6 +113,9 @@ async function onRemove(objectId: string) {
 async function onRemoveFromList(medicine: Medicine) {
   try {
     await deleteMedicine(medicine.objectId)
+    if (cabinet.value) {
+      recordLastAction(cabinet.value.objectId, '删除', medicine.name)
+    }
   } catch (e) {
     medicineError.value = e instanceof Error ? e.message : '删除失败'
   }
@@ -134,10 +150,11 @@ async function onLeave() {
       v-else-if="view === 'list' && cabinet"
       :cabinet-name="cabinet.name"
       :medicines="filtered"
+      :all-medicines="medicines"
       :search="search"
       :loading="medicineLoading"
       :error="medicineError"
-      :sync-hint="syncHint"
+      :last-action-text="lastActionText"
       @update:search="search = $event"
       @refresh="fetchMedicines"
       @add="openAdd"

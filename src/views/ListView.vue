@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import ActionMarquee from '../components/ActionMarquee.vue'
 import AppLogo from '../components/AppLogo.vue'
 import { APP_NAME } from '../constants'
 import type { Medicine } from '../types'
-import { expiryStatus } from '../composables/useMedicines'
+import { daysUntil, expiryStatus } from '../composables/useMedicines'
 
 const props = defineProps<{
   cabinetName: string
   medicines: Medicine[]
+  allMedicines: Medicine[]
   search: string
   loading: boolean
   error: string
-  syncHint: string
+  lastActionText: string
 }>()
 
 const emit = defineEmits<{
@@ -23,17 +25,44 @@ const emit = defineEmits<{
   settings: []
 }>()
 
-const totalCount = computed(() => props.medicines.length)
-const adultCount = computed(() => props.medicines.filter((m) => m.category === '成人').length)
-const childCount = computed(() => props.medicines.filter((m) => m.category === '儿童').length)
+const totalCount = computed(() => props.allMedicines.length)
+const adultCount = computed(() => props.allMedicines.filter((m) => m.category === '成人').length)
+const childCount = computed(() => props.allMedicines.filter((m) => m.category === '儿童').length)
 const expiredCount = computed(
-  () => props.medicines.filter((m) => expiryStatus(m.expiryDate) === 'expired').length,
+  () => props.allMedicines.filter((m) => expiryStatus(m.expiryDate) === 'expired').length,
 )
+
+const expiredTickerParts = computed(() =>
+  props.allMedicines
+    .filter((m) => expiryStatus(m.expiryDate) === 'expired')
+    .map((m) => {
+      const days = daysUntil(m.expiryDate)
+      const overdue = days === null ? 0 : Math.max(0, -days)
+      return `「${m.name}」已过期${overdue}天，请尽快清理过期药品。`
+    }),
+)
+
+const tickerText = computed(() => {
+  const parts = [...expiredTickerParts.value]
+  if (props.lastActionText) {
+    parts.push(props.lastActionText)
+  }
+  return parts.join('　　')
+})
+
+/** 列表或操作记录变化时强制重建滚动，避免仍播旧内容 */
+const tickerKey = computed(() => {
+  const medSig = props.allMedicines
+    .map((m) => `${m.objectId}:${m.name}:${m.expiryDate}`)
+    .join('|')
+  return `${medSig}::${props.lastActionText}`
+})
 
 function statusLabel(dateStr: string) {
   const s = expiryStatus(dateStr)
-  if (s === 'expired') return '已过期'
+  if (s === 'expired') return '过期'
   if (s === 'warn') return '临期'
+  if (s === 'ok') return '正常'
   return ''
 }
 
@@ -128,7 +157,29 @@ function onDelete(item: Medicine, event: Event) {
         </button>
       </div>
 
-      <p v-if="syncHint" class="sync-hint">{{ syncHint }}</p>
+      <div v-if="tickerText" class="action-ticker" aria-label="药箱提醒">
+        <svg class="action-horn" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4 9.5v5h2.8L12 18.2V5.8L6.8 9.5H4Z"
+            fill="currentColor"
+          />
+          <path
+            d="M15.2 8.2a3.6 3.6 0 0 1 0 7.6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+          <path
+            d="M17.4 6a6.2 6.2 0 0 1 0 12"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+        <ActionMarquee :key="tickerKey" :text="tickerText" />
+      </div>
       <p v-if="error" class="error">{{ error }}</p>
       <p v-if="loading && !medicines.length" class="muted panel-status">加载中…</p>
 
@@ -140,26 +191,26 @@ function onDelete(item: Medicine, event: Event) {
           @click="emit('edit', item)"
         >
           <div class="item-main">
-            <div class="item-head">
-              <strong class="item-name">{{ item.name }}</strong>
-              <span v-if="item.spec" class="item-spec">{{ item.spec }}</span>
-            </div>
+            <strong class="item-name">{{ item.name }}</strong>
             <div class="tag-row">
-              <span class="tag">{{ item.category }}</span>
               <span class="tag">{{ item.quantity }}{{ item.unit }}</span>
+              <span class="tag">{{ item.category }}</span>
+              <span v-if="item.spec" class="tag">{{ item.spec }}</span>
+              <span v-if="item.location" class="tag">{{ item.location }}</span>
               <span
                 :class="[
                   'tag',
+                  'tag-expiry',
+                  'tag-status',
                   expiryStatus(item.expiryDate) === 'expired'
                     ? 'tag-expired'
                     : expiryStatus(item.expiryDate) === 'warn'
                       ? 'tag-warn'
-                      : '',
+                      : 'tag-expiry-ok',
                 ]"
               >
                 {{ expiryTag(item.expiryDate) }}
               </span>
-              <span v-if="item.location" class="tag tag-muted">{{ item.location }}</span>
             </div>
           </div>
           <button
