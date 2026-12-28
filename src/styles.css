@@ -233,7 +233,7 @@ button {
 
 .medicine-list {
   list-style: none;
-  margin: 12px 0 88px;
+  margin: 12px 0 96px;
   padding: 0;
   display: grid;
   gap: 10px;
@@ -285,17 +285,45 @@ button {
 
 .fab {
   position: fixed;
-  right: max(20px, calc(50% - 220px));
-  bottom: 24px;
-  width: 56px;
-  height: 56px;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 120px;
+  height: 48px;
+  padding: 0 20px 0 16px;
   border: 0;
-  border-radius: 50%;
-  background: var(--brand);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #20865c 0%, var(--brand) 100%);
   color: #fff;
-  font-size: 32px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow:
+    0 10px 24px rgba(26, 107, 74, 0.32),
+    0 2px 0 rgba(255, 255, 255, 0.18) inset;
+  transform: translateX(-50%);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fab:active {
+  transform: translateX(-50%) scale(0.96);
+  box-shadow: 0 6px 14px rgba(26, 107, 74, 0.28);
+  filter: brightness(0.96);
+}
+
+.fab-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.fab-label {
   line-height: 1;
-  box-shadow: 0 12px 24px rgba(26, 107, 74, 0.35);
 }
 
 .inline {

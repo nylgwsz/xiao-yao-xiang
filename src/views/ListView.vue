@@ -81,8 +81,20 @@ function statusLabel(dateStr: string) {
       </li>
     </ul>
 
-    <p v-else-if="!loading" class="empty">还没有药品，点右下角添加</p>
+    <p v-else-if="!loading" class="empty">还没有药品，点击下方添加</p>
 
-    <button type="button" class="fab" aria-label="添加药品" @click="emit('add')">+</button>
+    <button type="button" class="fab" aria-label="添加药品" @click="emit('add')">
+      <svg class="fab-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 5v14M5 12h14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span class="fab-label">添加</span>
+    </button>
   </section>
 </template>
+

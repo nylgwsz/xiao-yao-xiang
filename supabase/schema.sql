@@ -23,6 +23,11 @@ create table if not exists public.medicines (
 
 create index if not exists medicines_cabinet_id_idx on public.medicines (cabinet_id);
 
+-- 表级授权（新项目默认可能不给 anon，缺少会报 42501）
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on table public.cabinets to anon, authenticated;
+grant select, insert, update, delete on table public.medicines to anon, authenticated;
+
 -- 家庭口令场景：允许匿名用 anon key 读写（勿把敏感医疗隐私放这里）
 alter table public.cabinets enable row level security;
 alter table public.medicines enable row level security;
