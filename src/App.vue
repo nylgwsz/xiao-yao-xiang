@@ -97,6 +97,14 @@ async function onRemove(objectId: string) {
   }
 }
 
+async function onRemoveFromList(medicine: Medicine) {
+  try {
+    await deleteMedicine(medicine.objectId)
+  } catch (e) {
+    medicineError.value = e instanceof Error ? e.message : '删除失败'
+  }
+}
+
 async function onRename(name: string) {
   await renameCabinet(name)
 }
@@ -134,6 +142,7 @@ async function onLeave() {
       @refresh="fetchMedicines"
       @add="openAdd"
       @edit="openEdit"
+      @remove="onRemoveFromList"
       @settings="view = 'settings'"
     />
 

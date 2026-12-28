@@ -1,4 +1,4 @@
-export type MedicineCategory = '感冒' | '外伤' | '慢性病' | '其他'
+export type MedicineCategory = '儿童' | '成人'
 
 export interface Cabinet {
   objectId: string
@@ -24,7 +24,7 @@ export type MedicineInput = Omit<Medicine, 'objectId' | 'updatedAt'>
 
 export type AppView = 'join' | 'list' | 'form' | 'settings'
 
-export const MEDICINE_CATEGORIES: MedicineCategory[] = ['感冒', '外伤', '慢性病', '其他']
+export const MEDICINE_CATEGORIES: MedicineCategory[] = ['儿童', '成人']
 export const MEDICINE_UNITS = ['盒', '瓶', '片', '袋', '支', '其他']
 
 export const STORAGE_KEY = 'xiao-yao-xiang-cabinet'

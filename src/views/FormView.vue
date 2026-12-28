@@ -21,7 +21,7 @@ const form = reactive({
   quantity: 1,
   unit: '盒',
   expiryDate: '',
-  category: '其他' as MedicineCategory,
+  category: '成人' as MedicineCategory,
   location: '',
   note: '',
 })
@@ -44,7 +44,7 @@ watch(
       form.quantity = 1
       form.unit = '盒'
       form.expiryDate = ''
-      form.category = '其他'
+      form.category = '成人'
       form.location = ''
       form.note = ''
     }

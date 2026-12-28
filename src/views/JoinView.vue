@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import AppLogo from '../components/AppLogo.vue'
+import { APP_NAME } from '../constants'
+import { APP_VERSION } from '../version'
 
 const props = defineProps<{
   loading: boolean
@@ -38,9 +41,11 @@ function submit() {
 <template>
   <section class="join">
     <header class="join-hero">
-      <p class="brand">小药箱</p>
-      <h1>家庭药品一起管</h1>
-      <p class="sub">创建药箱或输入口令加入，家人共用一份清单</p>
+      <div class="app-mark app-mark-lg">
+        <AppLogo :size="52" />
+        <h1 class="app-name">{{ APP_NAME }}</h1>
+      </div>
+      <p class="sub">家庭药品一起管 · 创建或加入药箱，家人共用一份清单</p>
     </header>
 
     <div class="tabs">
@@ -83,5 +88,7 @@ function submit() {
         {{ loading ? '处理中…' : mode === 'create' ? '创建并进入' : '加入药箱' }}
       </button>
     </form>
+
+    <p class="app-version">版本 {{ APP_VERSION }}</p>
   </section>
 </template>

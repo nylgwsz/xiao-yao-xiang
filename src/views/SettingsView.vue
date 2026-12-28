@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { APP_VERSION } from '../version'
 
 const props = defineProps<{
   cabinetName: string
@@ -75,6 +76,8 @@ function leave() {
       </div>
 
       <button type="button" class="btn-danger" @click="leave">退出药箱</button>
+
+      <p class="app-version">版本 {{ APP_VERSION }}</p>
     </div>
   </section>
 </template>

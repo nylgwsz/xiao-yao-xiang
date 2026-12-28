@@ -1,7 +1,7 @@
 import { computed, onUnmounted, ref } from 'vue'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { getSupabase } from '../supabase'
-import type { Medicine, MedicineCategory, MedicineInput } from '../types'
+import type { Medicine, MedicineInput } from '../types'
 import { EXPIRY_WARN_DAYS } from '../types'
 
 type MedicineRow = {
@@ -27,25 +27,49 @@ function toMedicine(row: MedicineRow): Medicine {
     quantity: Number(row.quantity ?? 0),
     unit: row.unit || '盒',
     expiryDate: row.expiry_date ? row.expiry_date.slice(0, 10) : '',
-    category: (row.category as MedicineCategory) || '其他',
+    category: row.category === '儿童' || row.category === '成人' ? row.category : '成人',
     location: row.location || '',
     note: row.note || '',
     updatedAt: row.updated_at || undefined,
   }
 }
 
+function todayYmd(): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date())
+  const year = parts.find((p) => p.type === 'year')?.value
+  const month = parts.find((p) => p.type === 'month')?.value
+  const day = parts.find((p) => p.type === 'day')?.value
+  return `${year}-${month}-${day}`
+}
+
+/** 按北京日历日计算：今天相对有效期还剩几天（到期日当天为 0） */
 function daysUntil(dateStr: string): number | null {
-  if (!dateStr) return null
-  const end = new Date(`${dateStr}T23:59:59`)
-  if (Number.isNaN(end.getTime())) return null
-  const now = new Date()
-  return Math.ceil((end.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+  const expiry = dateStr.slice(0, 10)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(expiry)) return null
+  const today = todayYmd()
+  const expiryUtc = Date.UTC(
+    Number(expiry.slice(0, 4)),
+    Number(expiry.slice(5, 7)) - 1,
+    Number(expiry.slice(8, 10)),
+  )
+  const todayUtc = Date.UTC(
+    Number(today.slice(0, 4)),
+    Number(today.slice(5, 7)) - 1,
+    Number(today.slice(8, 10)),
+  )
+  return Math.round((expiryUtc - todayUtc) / (1000 * 60 * 60 * 24))
 }
 
 export function expiryStatus(dateStr: string): 'ok' | 'warn' | 'expired' | 'none' {
   const days = daysUntil(dateStr)
   if (days === null) return 'none'
-  if (days < 0) return 'expired'
+  // 到期日当天及更早 → 已过期；1～30 天 → 临期
+  if (days <= 0) return 'expired'
   if (days <= EXPIRY_WARN_DAYS) return 'warn'
   return 'ok'
 }
