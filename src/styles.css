@@ -246,9 +246,14 @@ button {
 
 .list-hero-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.list-hero-top .app-mark {
+  min-width: 0;
+  flex: 1;
 }
 
 .list-panel {
@@ -268,12 +273,13 @@ button {
   display: flex;
   align-items: baseline;
   gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
   margin: 10px 0 0;
   padding: 9px 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--line);
-  max-width: 100%;
   overflow: hidden;
   white-space: nowrap;
 }
@@ -305,7 +311,10 @@ button {
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  flex-shrink: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cabinet-chip-stats::before {
@@ -323,8 +332,11 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 40px;
   width: 40px;
   height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 12px;

@@ -55,19 +55,9 @@ function onDelete(item: Medicine, event: Event) {
   <section class="list-page">
     <header class="list-hero">
       <div class="list-hero-top">
-        <div class="list-hero-copy">
-          <div class="app-mark">
-            <AppLogo :size="40" />
-            <h1 class="app-name">{{ APP_NAME }}</h1>
-          </div>
-          <div class="cabinet-chip">
-            <span class="cabinet-chip-label">当前药箱</span>
-            <span class="cabinet-chip-name">{{ cabinetName }}</span>
-            <span class="cabinet-chip-stats">
-              共 {{ totalCount }} 种 · 成人 {{ adultCount }} · 儿童 {{ childCount }}
-              <template v-if="expiredCount"> · 过期 {{ expiredCount }}</template>
-            </span>
-          </div>
+        <div class="app-mark">
+          <AppLogo :size="40" />
+          <h1 class="app-name">{{ APP_NAME }}</h1>
         </div>
         <button type="button" class="settings-btn" aria-label="设置" @click="emit('settings')">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -86,6 +76,14 @@ function onDelete(item: Medicine, event: Event) {
             />
           </svg>
         </button>
+      </div>
+      <div class="cabinet-chip">
+        <span class="cabinet-chip-label">当前药箱</span>
+        <span class="cabinet-chip-name">{{ cabinetName }}</span>
+        <span class="cabinet-chip-stats">
+          共 {{ totalCount }} 种 · 成人 {{ adultCount }} · 儿童 {{ childCount }}
+          <template v-if="expiredCount"> · 过期 {{ expiredCount }}</template>
+        </span>
       </div>
     </header>
 
