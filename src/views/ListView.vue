@@ -107,12 +107,14 @@ function onDelete(item: Medicine, event: Event) {
         </button>
       </div>
       <div class="cabinet-chip">
-        <span class="cabinet-chip-label">当前药箱</span>
-        <span class="cabinet-chip-name">{{ cabinetName }}</span>
-        <span class="cabinet-chip-stats">
+        <div class="cabinet-chip-head">
+          <span class="cabinet-chip-label">当前药箱</span>
+          <span class="cabinet-chip-name">{{ cabinetName }}</span>
+        </div>
+        <p class="cabinet-chip-stats">
           共 {{ totalCount }} 种 · 成人 {{ adultCount }} · 儿童 {{ childCount }}
           <template v-if="expiredCount"> · 过期 {{ expiredCount }}</template>
-        </span>
+        </p>
       </div>
     </header>
 

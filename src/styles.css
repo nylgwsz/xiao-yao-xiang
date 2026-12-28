@@ -292,18 +292,22 @@ button {
 }
 
 .cabinet-chip {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
+  display: grid;
+  gap: 4px;
   width: 100%;
   box-sizing: border-box;
   margin: 10px 0 0;
-  padding: 9px 12px;
-  border-radius: 999px;
+  padding: 10px 12px;
+  border-radius: 14px;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--line);
-  overflow: hidden;
-  white-space: nowrap;
+}
+
+.cabinet-chip-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
 }
 
 .cabinet-chip-label {
@@ -319,34 +323,19 @@ button {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  flex-shrink: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .cabinet-chip-stats {
-  position: relative;
-  margin-left: 2px;
-  padding-left: 8px;
+  margin: 0;
   color: #5f7268;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cabinet-chip-stats::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.25em;
-  bottom: 0.25em;
-  width: 1px;
-  background: #c7d5cd;
+  line-height: 1.4;
 }
 
 .settings-btn,
